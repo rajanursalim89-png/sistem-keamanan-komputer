@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Sistem Keamanan Pengumpulan Tugas</title>
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <h1>Sistem Keamanan Pengumpulan Tugas</h1>
+        <p class="text-muted">Dashboard Upload &amp; Enkripsi Tugas</p>
+
+        <div class="alert {{ 'alert-danger' if level == 'tinggi' else 'alert-primary' }}">
+            Mode Aktif: <strong>{{ 'Tingkat Tinggi (AES-256)' if level == 'tinggi' else 'Biasa (AES-128)' }}</strong>
+        </div>
+
+        <div class="card p-4 shadow-sm mb-4">
+            <form method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <input type="file" name="file" class="form-control" required>
+                </div>
+                <button type="submit" class="btn {{ 'btn-danger' if level == 'tinggi' else 'btn-primary' }}">
+                    {{ 'Upload & Enkripsi Keras' if level == 'tinggi' else 'Upload & Enkripsi' }}
+                </button>
+            </form>
+        </div>
+
+        <h2>Daftar Tugas Terkumpul:</h2>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Nama File</th>
+                    <th>Ukuran</th>
+                    <th>Metode</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in files %}
+                <tr>
+                    <td>{{ f.name }}</td>
+                    <td>{{ f.size }} bytes</td>
+                    <td>
+                        <span class="badge {{ 'bg-danger' if f.mode == 'Tinggi' else 'bg-primary' }}">
+                            {{ f.mode }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('download', filename=f.name) }}" class="btn btn-sm btn-success">🔓 Unduh</a>
+                        <a href="{{ url_for('delete', filename=f.name, level=level) }}" class="btn btn-sm btn-danger" onclick="return confirm('Hapus?')">🗑️ Hapus</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <a href="{{ url_for('pilih_keamanan') }}" class="btn btn-outline-secondary">⬅ Ganti Tingkat Keamanan</a>
+    </div>
+</body>
+</html>
